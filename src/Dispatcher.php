@@ -10,7 +10,7 @@ class Dispatcher
     /**
      * @var array<object> $dispatcher
      */
-    protected array $listeners;
+    protected array $listeners = [];
 
     /**
      * Register a new listener to an event.
@@ -24,7 +24,7 @@ class Dispatcher
         object|string $event,
         callable $callback,
         int $priority = 0
-    ) {
+    ): void {
         $eventName = $this->getEventName($event);
 
         $this->listeners[$eventName][$this->getClosureHash($callback)] = [
