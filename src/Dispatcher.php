@@ -109,35 +109,41 @@ class Dispatcher implements DispatcherInterface
      *
      * @param object<EventInterface>|string $event
      * @param array $params
-     * @return object<EventInterface>
+     * @return object<EventInterface>|string
      */
-    public function dispatch(object|string $event, array $params = []): object
-    {
+    public function dispatch(
+        object|string $event,
+        array $params = []
+    ): object|string {
         $eventName = $this->getEventName($event);
 
-        // if the event is an object, then we are good, and we will pass that
-        // to all listeners, otherwise, we wil create a new object of type
-        // "Event" and pass it. And yes we are redefining a string variable
-        // as an object. The beauty of PHP :D
-        if (is_string($event)) {
-            $event = new Event();
-        }
-
+        // please note: only class-based listeners will receive an instance
+        // of the event object, function/closure based listeners doesn't support
+        // this functionality, instead the developer could implement it manually
+        // with some global variables!
         foreach ($this->listeners[$eventName] as $listener) {
-            if (is_object($listener['callback'])) {
+            if (!is_callable($listener['callback'])) {
                 $listener['callback']->handle($event);
-            } else {
-                call_user_func(
-                    $listener['callback'],
-                    array_merge([$event], $params)
-                );
-            }
 
-            // if the listener under processing stopped the propagation
-            // we should halt the execution and return the event object
-            // to the emitter
-            if ($event->isPropagationStopped()) {
-                return $event;
+                // if the listener under processing stopped the propagation
+                // we should halt the execution and return the event object
+                // to the emitter
+                if (is_object($event) && $event->isPropagationStopped()) {
+                    return $event;
+                }
+            } else {
+                // for function/closure based listeners, they just need to
+                // return false to stop the propagation!
+                //
+                // and while call_user_func()` function for historical reasons
+                // has this weird behavior of returning "false" on failure!!
+                // we will use `is_callable()` function first to make sure
+                // that the callback is valid before calling
+                $result = call_user_func($listener['callback'], ...$params);
+
+                if ($result === false) {
+                    return $event;
+                }
             }
         }
 

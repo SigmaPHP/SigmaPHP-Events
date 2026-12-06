@@ -2,7 +2,7 @@
 
 namespace SigmaPHP\Events\Interfaces;
 
-use psr\EventDispatcher\EventDispatcherInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use SigmaPHP\Events\Interfaces\EventInterface;
 use SigmaPHP\Events\Interfaces\ListenerInterface;
 
@@ -74,7 +74,10 @@ interface DispatcherInterface extends EventDispatcherInterface
      *
      * @param object<EventInterface>|string $event
      * @param array $params
-     * @return object<EventInterface>
+     * @return object<EventInterface>|string
      */
-    public function dispatch(object|string $event, array $params = []): object;
+    public function dispatch(
+        object|string $event,
+        array $params = []
+    ): object|string;
 }
