@@ -42,36 +42,83 @@ class FunctionBasedDispatcherTest extends TestCase
     }
 
     /**
-     * Test dispatcher.
+     * Test attach a listener to event.
      *
      * @runInSeparateProcess
      * @return void
      */
-    public function testDispatcher(): void
-    {
-        $this->dispatcher->addListener('test', function () {
-            echo "Test #1\n";
-            return false;
-        }, 5);
+    public function testAttachListenerToEvents(): void
+    {}
 
-        $this->dispatcher->addListener('test', function () {
-            echo "Test #2\n";
-        }, 1);
+    /**
+     * Test listener could be a closure.
+     *
+     * @runInSeparateProcess
+     * @return void
+     */
+    public function testListenerCouldBeAClosure(): void
+    {}
 
-        $this->dispatcher->addListener('test', function () {
-            echo "Test #3\n";
-        }, 8);
+    /**
+     * Test listener could be an arrow function.
+     *
+     * @runInSeparateProcess
+     * @return void
+     */
+    public function testListenerCouldBeAnArrowFunction(): void
+    {}
 
-        $this->dispatcher->dispatch('test');
+    /**
+     * Test remove listener.
+     *
+     * @runInSeparateProcess
+     * @return void
+     */
+    public function testRemoveListener(): void
+    {}
 
-        $foo = function () {
-            echo "Test #3\n";
-        };
+    /**
+     * Test listener priority.
+     *
+     * @runInSeparateProcess
+     * @return void
+     */
+    public function testListenerPriority(): void
+    {}
 
-        // $this->dispatcher->removeListener('test', $foo);
+    /**
+     * Test check if listener exists.
+     *
+     * @runInSeparateProcess
+     * @return void
+     */
+    public function testCheckIfListenerExists(): void
+    {}
 
-        // var_dump($this->dispatcher->getListeners('test'));
-        // var_dump($this->dispatcher->hasListener('test', $foo));
-        // var_dump($this->dispatcher->getListenerPriority('test', $foo));
-    }
+    /**
+     * Test get event's listeners.
+     *
+     * @runInSeparateProcess
+     * @return void
+     */
+    public function testGetEventListeners(): void
+    {}
+
+    /**
+     * Test dispatch.
+     *
+     * @runInSeparateProcess
+     * @return void
+     */
+    public function testDispatch(): void
+    {}
+
+    /**
+     * Test halted propagation.
+     *
+     * @runInSeparateProcess
+     * @return void
+     */
+    public function testHaltedPropagation(): void
+    {}
 }

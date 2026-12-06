@@ -12,8 +12,8 @@ interface ListenerInterface
     /**
      * Process a listener.
      *
-     * @param EventInterface $event
+     * @param object<EventInterface> $event
      * @return void
      */
-    public function handle(EventInterface $event) : void;
+    public function handle(object $event) : void;
 }

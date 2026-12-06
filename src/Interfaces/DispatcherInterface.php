@@ -72,9 +72,9 @@ interface DispatcherInterface extends EventDispatcherInterface
     /**
      * Dispatching an event by calling of its attached listeners.
      *
-     * @param object<EventInterface> $event
+     * @param object<EventInterface>|string $event
      * @param array $params
      * @return object<EventInterface>
      */
-    public function dispatch(object $event, array $params = []): object;
+    public function dispatch(object|string $event, array $params = []): object;
 }

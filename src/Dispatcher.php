@@ -5,6 +5,7 @@ namespace SigmaPHP\Events;
 use SigmaPHP\Events\Interfaces\DispatcherInterface;
 use SigmaPHP\Events\Interfaces\EventInterface;
 use SigmaPHP\Events\Interfaces\ListenerInterface;
+use SigmaPHP\Events\Event;
 
 /**
  * Dispatcher class.
@@ -106,21 +107,37 @@ class Dispatcher implements DispatcherInterface
     /**
      * Dispatching an event by calling of its attached listeners.
      *
-     * @param object<EventInterface> $event
+     * @param object<EventInterface>|string $event
      * @param array $params
      * @return object<EventInterface>
      */
-    public function dispatch(object $event, array $params = []): object
+    public function dispatch(object|string $event, array $params = []): object
     {
-        // handle Event class and other Stoppable stuff!!!
-        // also return false from any listener could stop the dispatching!
         $eventName = $this->getEventName($event);
 
-        foreach ($this->listeners[$eventName] as $listener) {
-            $return = call_user_func($listener['callback'], $params);
+        // if the event is an object, then we are good, and we will pass that
+        // to all listeners, otherwise, we wil create a new object of type
+        // "Event" and pass it. And yes we are redefining a string variable
+        // as an object. The beauty of PHP :D
+        if (is_string($event)) {
+            $event = new Event();
+        }
 
-            if ($return === false) {
-                break;
+        foreach ($this->listeners[$eventName] as $listener) {
+            if (is_object($listener['callback'])) {
+                $listener['callback']->handle($event);
+            } else {
+                call_user_func(
+                    $listener['callback'],
+                    array_merge([$event], $params)
+                );
+            }
+
+            // if the listener under processing stopped the propagation
+            // we should halt the execution and return the event object
+            // to the emitter
+            if ($event->isPropagationStopped()) {
+                return $event;
             }
         }
 
@@ -164,6 +181,13 @@ class Dispatcher implements DispatcherInterface
      */
     protected function getClosureHash(object|callable $callback): string
     {
+        // if the $callback is just an object, we return the hash of that
+        // object's id. If it's a closure/function, then we move to the basic
+        // dark magic below
+        if (is_object($callback)) {
+            return md5(spl_object_id($callback));
+        }
+
         // we read the source code of the closure/function and literally simple
         // hash function "md5" to make a unique hash for them.
         //
