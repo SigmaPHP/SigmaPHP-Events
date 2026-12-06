@@ -2,13 +2,14 @@
 
 namespace SigmaPHP\Events;
 
+use SigmaPHP\Events\Interfaces\DispatcherInterface;
 use SigmaPHP\Events\Interfaces\EventInterface;
 use SigmaPHP\Events\Interfaces\ListenerInterface;
 
 /**
  * Dispatcher class.
  */
-class Dispatcher
+class Dispatcher implements DispatcherInterface
 {
     /**
      * @var array<ListenerInterface|callable> $listeners
@@ -18,14 +19,14 @@ class Dispatcher
     /**
      * Register a new listener to an event.
      *
-     * @param EventInterface|string $event
-     * @param ListenerInterface|ListenerInterface|callable $callback
+     * @param object<EventInterface>|string $event
+     * @param object<ListenerInterface>|callable $callback
      * @param int $priority
      * @return void
      */
     public function addListener(
-        EventInterface|string $event,
-        ListenerInterface|callable $callback,
+        object|string $event,
+        object|callable $callback,
         int $priority = 0
     ): void {
         $eventName = $this->getEventName($event);
@@ -43,13 +44,13 @@ class Dispatcher
     /**
      * Remove a listener attached to an event.
      *
-     * @param EventInterface|string $event
-     * @param ListenerInterface|callable $callback
+     * @param object<EventInterface>|string $event
+     * @param object<ListenerInterface>|callable $callback
      * @return void
      */
     public function removeListener(
-        EventInterface|string $event,
-        ListenerInterface|callable $callback
+        object|string $event,
+        object|callable $callback
     ): void {
         $eventName = $this->getEventName($event);
 
@@ -63,13 +64,13 @@ class Dispatcher
     /**
      * Get listener priority.
      *
-     * @param EventInterface|string $event
-     * @param ListenerInterface|callable $callback
+     * @param object<EventInterface>|string $event
+     * @param object<ListenerInterface>|callable $callback
      * @return int
      */
     public function getListenerPriority(
-        EventInterface|string $event,
-        ListenerInterface|callable $callback
+        object|string $event,
+        object|callable $callback
     ): int {
         $eventName = $this->getEventName($event);
 
@@ -80,13 +81,13 @@ class Dispatcher
     /**
      * Check if a listener is attached to an event.
      *
-     * @param EventInterface|string $event
-     * @param ListenerInterface|callable $callback
+     * @param object<EventInterface>|string $event
+     * @param object<ListenerInterface>|callable $callback
      * @return bool
      */
     public function hasListener(
-        EventInterface|string $event,
-        ListenerInterface|callable $callback
+        object|string $event,
+        object|callable $callback
     ): bool {
         $eventName = $this->getEventName($event);
 
@@ -98,10 +99,10 @@ class Dispatcher
     /**
      * Get all listeners attached to an event.
      *
-     * @param EventInterface|string $event
-     * @return array<ListenerInterface|callable>
+     * @param object<EventInterface>|string $event
+     * @return array<object<ListenerInterface>|callable>
      */
-    public function getListeners(EventInterface|string $event): array
+    public function getListeners(object|string $event): array
     {
         return $this->listeners[$this->getEventName($event)];
     }
@@ -109,14 +110,12 @@ class Dispatcher
     /**
      * Dispatching an event by calling of its attached listeners.
      *
-     * @param object $event
+     * @param object<EventInterface> $event
      * @param array $params
-     * @return EventInterface
+     * @return object<EventInterface>
      */
-    public function dispatch(
-        object $event,
-        array $params = []
-    ): object {
+    public function dispatch(object $event, array $params = []): object
+    {
         // handle Event class and other Stoppable stuff!!!
         // also return false from any listener could stop the dispatching!
         $eventName = $this->getEventName($event);
@@ -135,10 +134,10 @@ class Dispatcher
     /**
      * Get event name.
      *
-     * @param EventInterface|string $event
+     * @param object<EventInterface>|string $event
      * @return string
      */
-    protected function getEventName(EventInterface|string $event): string
+    protected function getEventName(object|string $event): string
     {
         return (!is_string($event)) ? $event::class : $event;
     }
@@ -146,8 +145,8 @@ class Dispatcher
     /**
      * Order an array of listeners by their priorities.
      *
-     * @param array<object> $listeners
-     * @return array<object>
+     * @param array<object<ListenerInterface>> $listeners
+     * @return array<object<ListenerInterface>>
      */
     protected function orderListeners(array $listeners): array
     {
@@ -165,12 +164,11 @@ class Dispatcher
      * to identify closures in order to enable the dispatcher to remove
      * non-class based listeners, beside other benefits like fetch listeners.
      *
-     * @param ListenerInterface|callable $callback
+     * @param object<ListenerInterface>|callable $callback
      * @return string
      */
-    protected function getClosureHash(
-        ListenerInterface|callable $callback
-    ): string {
+    protected function getClosureHash(object|callable $callback): string
+    {
         // we read the source code of the closure/function and literally simple
         // hash function "md5" to make a unique hash for them.
         //
