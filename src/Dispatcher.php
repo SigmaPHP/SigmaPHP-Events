@@ -12,7 +12,7 @@ use SigmaPHP\Events\Interfaces\ListenerInterface;
 class Dispatcher implements DispatcherInterface
 {
     /**
-     * @var array<ListenerInterface|callable> $listeners
+     * @var array $listeners
      */
     protected array $listeners = [];
 
@@ -36,9 +36,7 @@ class Dispatcher implements DispatcherInterface
             'priority' => $priority,
         ];
 
-        $this->listeners[$eventName] = $this->orderListeners(
-            $this->listeners[$eventName]
-        );
+        $this->orderListeners($eventName);
     }
 
     /**
@@ -56,9 +54,7 @@ class Dispatcher implements DispatcherInterface
 
         unset($this->listeners[$eventName][$this->getClosureHash($callback)]);
 
-        $this->listeners[$eventName] = $this->orderListeners(
-            $this->listeners[$eventName]
-        );
+        $this->orderListeners($eventName);
     }
 
     /**
@@ -139,22 +135,21 @@ class Dispatcher implements DispatcherInterface
      */
     protected function getEventName(object|string $event): string
     {
-        return (!is_string($event)) ? $event::class : $event;
+        return is_string($event) ? $event : $event::class;
     }
 
     /**
-     * Order an array of listeners by their priorities.
+     * Order listeners by their priorities.
      *
-     * @param array<object<ListenerInterface>> $listeners
-     * @return array<object<ListenerInterface>>
+     * @param object<EventInterface>|string $event
+     * @return void
      */
-    protected function orderListeners(array $listeners): array
+    protected function orderListeners(object|string $event): void
     {
-        $cols = array_column($listeners, 'priority');
+        $eventName = $this->getEventName($event);
+        $cols = array_column($this->listeners[$eventName], 'priority');
 
-        array_multisort($cols, SORT_DESC, $listeners);
-
-        return $listeners;
+        array_multisort($cols, SORT_DESC, $this->listeners[$eventName]);
     }
 
     /**
@@ -176,12 +171,11 @@ class Dispatcher implements DispatcherInterface
         // this method will not work!
         //
         // but again who writes 2 closures on same line :D
-
         $reflection = new \ReflectionFunction($callback);
 
-        $filename = $reflection->getFileName();
+        $filename  = $reflection->getFileName();
         $startLine = $reflection->getStartLine();
-        $endLine = $reflection->getEndLine() - 1;
+        $endLine   = $reflection->getEndLine() - 1;
 
         $fileLines = file($filename);
 
