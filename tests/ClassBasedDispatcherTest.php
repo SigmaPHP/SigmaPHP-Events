@@ -5,7 +5,12 @@ use PHPUnit\Framework\TestCase;
 use SigmaPHP\Events\Dispatcher;
 use SigmaPHP\Events\Tests\Examples\NewUserEvent;
 use SigmaPHP\Events\Tests\Examples\NewUserListener;
+use SigmaPHP\Events\Tests\Examples\WelcomeEmailListener;
 use SigmaPHP\Events\Tests\Examples\User;
+use SigmaPHP\Events\Tests\Examples\NewOrderEvent;
+use SigmaPHP\Events\Tests\Examples\NewOrderListener;
+use SigmaPHP\Events\Tests\Examples\ValidateOrderListener;
+use SigmaPHP\Events\Tests\Examples\Order;
 
 /**
  * Dispatcher Test (Using Classes)
@@ -54,20 +59,21 @@ class ClassBasedDispatcherTest extends TestCase
     public function testAttachListenerToEvents(): void
     {
         $this->dispatcher->addListener(
-            new NewUserEvent(new User('joe_doe"', 'joe_doe@example.com')),
-            new NewUserListener()
+            NewUserEvent::class,
+            NewUserListener::class
         );
 
-
         $this->assertTrue(array_key_exists(
-            'test',
+            NewUserEvent::class,
             $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
         ));
 
-        $this->assertTrue(array_key_exists(
-            'test',
-            $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
-        ));
+        $listeners = $this->getPrivatePropertyValue(
+            $this->dispatcher,
+            'listeners'
+        );
+
+        $this->assertCount(1, $listeners[NewUserEvent::class]);
     }
 
     /**
@@ -79,38 +85,27 @@ class ClassBasedDispatcherTest extends TestCase
     #[RunInSeparateProcess]
     public function testRemoveListener(): void
     {
-        $listener1 = function ($a, $b) {
-            return $a + $b;
-        };
-
-        $listener2 = fn($a, $b) => $a + $b;
-
-        $this->dispatcher->addListener('test', $listener1);
-        $this->dispatcher->addListener('test', $listener2);
-
-        $this->dispatcher->removeListener('test', $listener1);
-
-        $this->assertCount(
-            1,
-            $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
+        $this->dispatcher->addListener(
+            NewOrderEvent::class,
+            NewOrderListener::class
         );
 
-        $this->dispatcher->removeListener('test', $listener2);
+        $this->dispatcher->addListener(
+            NewOrderEvent::class,
+            ValidateOrderListener::class
+        );
 
-        // when removing the last listener registered for an event
-        // the event will still exists in the listeners array, BUT
-        // the listeners attached for that event is non!
-        $this->assertTrue(array_key_exists(
-            'test',
-            $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
-        ));
+        $this->dispatcher->removeListener(
+            NewOrderEvent::class,
+            ValidateOrderListener::class
+        );
 
         $listeners = $this->getPrivatePropertyValue(
             $this->dispatcher,
             'listeners'
         );
 
-        $this->assertEmpty($listeners['test']);
+        $this->assertCount(1, $listeners[NewOrderEvent::class]);
     }
 
     /**
@@ -122,15 +117,18 @@ class ClassBasedDispatcherTest extends TestCase
     #[RunInSeparateProcess]
     public function testListenerPriority(): void
     {
-        $listener = function ($a, $b) {
-            return $a + $b;
-        };
-
-        $this->dispatcher->addListener('test', $listener, -1);
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            NewUserListener::class,
+            -1
+        );
 
         $this->assertEquals(
             -1,
-            $this->dispatcher->getListenerPriority('test', $listener)
+            $this->dispatcher->getListenerPriority(
+                NewUserEvent::class,
+                NewUserListener::class
+            )
         );
     }
 
@@ -143,14 +141,16 @@ class ClassBasedDispatcherTest extends TestCase
     #[RunInSeparateProcess]
     public function testCheckIfListenerExists(): void
     {
-        $listener = function ($a, $b) {
-            return $a + $b;
-        };
-
-        $this->dispatcher->addListener('test', $listener, -1);
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            NewUserListener::class
+        );
 
         $this->assertTrue(
-            $this->dispatcher->hasListener('test', $listener)
+            $this->dispatcher->hasListener(
+                NewUserEvent::class,
+                NewUserListener::class
+            )
         );
     }
 
@@ -163,21 +163,22 @@ class ClassBasedDispatcherTest extends TestCase
     #[RunInSeparateProcess]
     public function testGetEventListeners(): void
     {
-        $listener1 = function ($a, $b) {
-            return $a + $b;
-        };
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            NewUserListener::class
+        );
 
-        $listener2 = fn($a, $b) => $a + $b;
-
-        $this->dispatcher->addListener('test', $listener1);
-        $this->dispatcher->addListener('test', $listener2);
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            WelcomeEmailListener::class
+        );
 
         $listeners = $this->getPrivatePropertyValue(
             $this->dispatcher,
             'listeners'
         );
 
-        $this->assertCount(2, $listeners['test']);
+        $this->assertCount(2, $listeners[NewUserEvent::class]);
     }
 
     /**
@@ -189,24 +190,29 @@ class ClassBasedDispatcherTest extends TestCase
     #[RunInSeparateProcess]
     public function testDispatch(): void
     {
-        $listener1 = function () {
-            echo 'Hello ';
-        };
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            NewUserListener::class
+        );
 
-        $listener2 = fn($name) => print($name);
+        $this->dispatcher->addListener(
+            NewOrderEvent::class,
+            NewOrderListener::class
+        );
 
-        $this->dispatcher->addListener('foo', 'doSomething');
+        $this->dispatcher->dispatch(new NewUserEvent(
+            new User('joe_doe', 'joe_doe@example.com')
+        ));
 
-        $this->dispatcher->dispatch('foo', [5, 6]);
+        $this->dispatcher->dispatch(new NewOrderEvent(
+            new Order('joe_doe', 123.4)
+        ));
 
-        // since both listeners will have priority 0, their order in the array
-        // will decide which goes first
-        $this->dispatcher->addListener('test', $listener2);
-        $this->dispatcher->addListener('test', $listener1);
-
-        $this->dispatcher->dispatch('test', ['ahmed']);
-
-        $this->expectOutputString("11\nHello ahmed");
+        $this->expectOutputString(
+            "New user account was registered with username joe_doe" .
+            " and email joe_doe@example.com\nNew order was created by user" .
+            " joe_doe with total 123.4\n"
+        );
     }
 
     /**
@@ -218,18 +224,27 @@ class ClassBasedDispatcherTest extends TestCase
     #[RunInSeparateProcess]
     public function testDispatchPrioritizedListeners(): void
     {
-        $listener1 = function () {
-            echo 'Hello ';
-        };
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            NewUserListener::class,
+            -1000
+        );
 
-        $listener2 = fn($name) => print($name);
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            WelcomeEmailListener::class,
+            50
+        );
 
-        $this->dispatcher->addListener('test', $listener1, 1);
-        $this->dispatcher->addListener('test', $listener2, -10);
+        $this->dispatcher->dispatch(new NewUserEvent(
+            new User('joe_doe', 'joe_doe@example.com')
+        ));
 
-        $this->dispatcher->dispatch('test', ['ahmed']);
-
-        $this->expectOutputString('Hello ahmed');
+        $this->expectOutputString(
+            "Welcome email was sent to user: joe_doe@example.com\n" .
+            "New user account was registered with username joe_doe" .
+            " and email joe_doe@example.com\n"
+        );
     }
 
     /**
@@ -241,23 +256,23 @@ class ClassBasedDispatcherTest extends TestCase
     #[RunInSeparateProcess]
     public function testHaltedPropagation(): void
     {
-        $listener1 = function () {
-            echo 'Hello ';
-            return false;
-        };
+        $this->dispatcher->addListener(
+            NewOrderEvent::class,
+            NewOrderListener::class
+        );
 
-        $listener2 = fn($name) => print($name);
+        $this->dispatcher->addListener(
+            NewOrderEvent::class,
+            ValidateOrderListener::class,
+            1
+        );
 
-        $this->dispatcher->addListener('test', $listener1, 1);
-        $this->dispatcher->addListener('test', $listener2);
+        $this->dispatcher->dispatch(new NewOrderEvent(
+            new Order('joe_doe', 123.4)
+        ));
 
-        $this->dispatcher->dispatch('test', ['ahmed']);
-
-        $this->expectOutputString('Hello ');
+        $this->expectOutputString(
+            "Invalid order was created by user joe_doe\n"
+        );
     }
-}
-
-// example for a function based listeners
-function doSomething(int $a, int $b): void {
-    echo ($a + $b) . "\n";
 }

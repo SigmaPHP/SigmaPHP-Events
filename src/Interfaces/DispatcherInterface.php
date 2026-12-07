@@ -14,60 +14,60 @@ interface DispatcherInterface extends EventDispatcherInterface
     /**
      * Register a new listener to an event.
      *
-     * @param object<EventInterface>|string $event
-     * @param object<ListenerInterface>|callable $callback
+     * @param string $event
+     * @param string|callable $callback
      * @param int $priority
      * @return void
      */
     public function addListener(
-        object|string $event,
-        object|callable $callback,
+        string $event,
+        string|callable $callback,
         int $priority = 0
     ): void;
 
     /**
      * Remove a listener attached to an event.
      *
-     * @param object<EventInterface>|string $event
-     * @param object<ListenerInterface>|callable $callback
+     * @param string $event
+     * @param string|callable $callback
      * @return void
      */
     public function removeListener(
-        object|string $event,
-        object|callable $callback,
+        string $event,
+        string|callable $callback
     ): void;
 
     /**
      * Get listener priority.
      *
-     * @param object<EventInterface>|string $event
-     * @param object<ListenerInterface>|callable $callback
+     * @param string $event
+     * @param string|callable $callback
      * @return int
      */
     public function getListenerPriority(
-        object|string $event,
-        object|callable $callback,
+        string $event,
+        string|callable $callback,
     ): int;
 
     /**
      * Check if a listener is attached to an event.
      *
-     * @param object<EventInterface>|string $event
-     * @param object<ListenerInterface>|callable $callback
+     * @param string $event
+     * @param string|callable $callback
      * @return bool
      */
     public function hasListener(
-        object|string $event,
-        object|callable $callback
+        string $event,
+        string|callable $callback
     ): bool;
 
     /**
      * Get all listeners attached to an event.
      *
-     * @param object<EventInterface>|string $event
-     * @return array<object<ListenerInterface>|callable>
+     * @param string $event
+     * @return array<string|callable>
      */
-    public function getListeners(object|string $event): array;
+    public function getListeners(string $event): array;
 
     /**
      * Dispatching an event by calling of its attached listeners.

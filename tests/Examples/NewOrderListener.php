@@ -21,6 +21,6 @@ class NewOrderListener implements ListenerInterface
         $order = $event->getOrder();
 
         echo "New order was created by user {$order->user} " .
-             "with total {$order->total}";
+             "with total {$order->total}\n";
     }
 }

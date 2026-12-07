@@ -20,88 +20,80 @@ class Dispatcher implements DispatcherInterface
     /**
      * Register a new listener to an event.
      *
-     * @param object<EventInterface>|string $event
-     * @param object<ListenerInterface>|callable $callback
+     * @param string $event
+     * @param string|callable $callback
      * @param int $priority
      * @return void
      */
     public function addListener(
-        object|string $event,
-        object|callable $callback,
+        string $event,
+        string|callable $callback,
         int $priority = 0
     ): void {
-        $eventName = $this->getEventName($event);
-
-        $this->listeners[$eventName][$this->getClosureHash($callback)] = [
+        $this->listeners[$event][$this->getClosureHash($callback)] = [
             'callback' => $callback,
             'priority' => $priority,
         ];
 
-        $this->orderListeners($eventName);
+        $this->orderListeners($event);
     }
 
     /**
      * Remove a listener attached to an event.
      *
-     * @param object<EventInterface>|string $event
-     * @param object<ListenerInterface>|callable $callback
+     * @param string $event
+     * @param string|callable $callback
      * @return void
      */
     public function removeListener(
-        object|string $event,
-        object|callable $callback
+        string $event,
+        string|callable $callback
     ): void {
-        $eventName = $this->getEventName($event);
+        unset($this->listeners[$event][$this->getClosureHash($callback)]);
 
-        unset($this->listeners[$eventName][$this->getClosureHash($callback)]);
-
-        $this->orderListeners($eventName);
+        $this->orderListeners($event);
     }
 
     /**
      * Get listener priority.
      *
-     * @param object<EventInterface>|string $event
-     * @param object<ListenerInterface>|callable $callback
+     * @param string $event
+     * @param string|callable $callback
      * @return int
      */
     public function getListenerPriority(
-        object|string $event,
-        object|callable $callback
+        string $event,
+        string|callable $callback
     ): int {
-        $eventName = $this->getEventName($event);
-
         return $this->
-            listeners[$eventName][$this->getClosureHash($callback)]['priority'];
+            listeners[$event][$this->getClosureHash($callback)]['priority'];
     }
 
     /**
      * Check if a listener is attached to an event.
      *
-     * @param object<EventInterface>|string $event
-     * @param object<ListenerInterface>|callable $callback
+     * @param string $event
+     * @param string|callable $callback
      * @return bool
      */
     public function hasListener(
-        object|string $event,
-        object|callable $callback
+        string $event,
+        string|callable $callback
     ): bool {
-        $eventName = $this->getEventName($event);
-
         return isset(
-            $this->listeners[$eventName][$this->getClosureHash($callback)]
+            $this->listeners[$event][$this->getClosureHash($callback)]
         );
     }
 
     /**
      * Get all listeners attached to an event.
      *
-     * @param object<EventInterface>|string $event
-     * @return array<object<ListenerInterface>|callable>
+     * @param string $event
+     * @return array<string|callable>
      */
-    public function getListeners(object|string $event): array
+    public function getListeners(string $event): array
     {
-        return $this->listeners[$this->getEventName($event)];
+        return $this->listeners[$event];
     }
 
     /**
@@ -115,7 +107,7 @@ class Dispatcher implements DispatcherInterface
         object|string $event,
         array $params = []
     ): object|string {
-        $eventName = $this->getEventName($event);
+        $eventName = is_string($event) ? $event : $event::class;
 
         // please note: only class-based listeners will receive an instance
         // of the event object, function/closure based listeners doesn't support
@@ -123,7 +115,7 @@ class Dispatcher implements DispatcherInterface
         // with some global variables!
         foreach ($this->listeners[$eventName] as $listener) {
             if (!is_callable($listener['callback'])) {
-                $listener['callback']->handle($event);
+                (new $listener['callback']())->handle($event);
 
                 // if the listener under processing stopped the propagation
                 // we should halt the execution and return the event object
@@ -151,28 +143,16 @@ class Dispatcher implements DispatcherInterface
     }
 
     /**
-     * Get event name.
-     *
-     * @param object<EventInterface>|string $event
-     * @return string
-     */
-    protected function getEventName(object|string $event): string
-    {
-        return is_string($event) ? $event : $event::class;
-    }
-
-    /**
      * Order listeners by their priorities.
      *
-     * @param object<EventInterface>|string $event
+     * @param string $event
      * @return void
      */
-    protected function orderListeners(object|string $event): void
+    protected function orderListeners(string $event): void
     {
-        $eventName = $this->getEventName($event);
-        $cols = array_column($this->listeners[$eventName], 'priority');
+        $cols = array_column($this->listeners[$event], 'priority');
 
-        array_multisort($cols, SORT_DESC, $this->listeners[$eventName]);
+        array_multisort($cols, SORT_DESC, $this->listeners[$event]);
     }
 
     /**
@@ -180,18 +160,15 @@ class Dispatcher implements DispatcherInterface
      *
      * Since PHP currently doesn't support closure hashing. We use this method
      * to identify closures in order to enable the dispatcher to remove
-     * non-class based listeners, beside other benefits like fetch listeners.
+     * non-class based listeners.
      *
-     * @param object<ListenerInterface>|callable $callback
+     * @param string|callable $callback
      * @return string
      */
-    protected function getClosureHash(object|callable $callback): string
+    protected function getClosureHash(string|callable $callback): string
     {
-        // if the $callback is just an object, we return the hash of that
-        // object's id. If it's a closure/function, then we move to the basic
-        // dark magic below
-        if (is_object($callback)) {
-            return md5(spl_object_id($callback));
+        if (!is_callable($callback)) {
+            return $callback;
         }
 
         // we read the source code of the closure/function and literally simple

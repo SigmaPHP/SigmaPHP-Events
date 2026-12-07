@@ -18,9 +18,9 @@ class NewUserListener implements ListenerInterface
      */
     public function handle(object $event) : void
     {
-        $user = $event->getOrder();
+        $user = $event->getUser();
 
-        echo "New user account was registered with username {$user->user} " .
-             "and email {$user->email}";
+        echo "New user account was registered with username {$user->username}" .
+             " and email {$user->email}\n";
     }
 }

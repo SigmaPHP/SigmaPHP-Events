@@ -2,7 +2,7 @@
 
 namespace SigmaPHP\Events\Interfaces;
 
-use psr\EventDispatcher\StoppableEventInterface;
+use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
  * Event interface.

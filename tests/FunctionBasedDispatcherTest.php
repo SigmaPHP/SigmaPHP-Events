@@ -56,6 +56,13 @@ class FunctionBasedDispatcherTest extends TestCase
             'test',
             $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
         ));
+
+        $listeners = $this->getPrivatePropertyValue(
+            $this->dispatcher,
+            'listeners'
+        );
+
+        $this->assertCount(1, $listeners['test']);
     }
 
     /**
@@ -75,6 +82,13 @@ class FunctionBasedDispatcherTest extends TestCase
             'test',
             $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
         ));
+
+        $listeners = $this->getPrivatePropertyValue(
+            $this->dispatcher,
+            'listeners'
+        );
+
+        $this->assertCount(1, $listeners['test']);
     }
 
     /**
@@ -92,6 +106,13 @@ class FunctionBasedDispatcherTest extends TestCase
             'test',
             $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
         ));
+
+        $listeners = $this->getPrivatePropertyValue(
+            $this->dispatcher,
+            'listeners'
+        );
+
+        $this->assertCount(1, $listeners['test']);
     }
 
     /**
