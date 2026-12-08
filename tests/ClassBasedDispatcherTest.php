@@ -258,13 +258,12 @@ class ClassBasedDispatcherTest extends TestCase
     {
         $this->dispatcher->addListener(
             NewOrderEvent::class,
-            NewOrderListener::class
+            ValidateOrderListener::class
         );
 
         $this->dispatcher->addListener(
             NewOrderEvent::class,
-            ValidateOrderListener::class,
-            1
+            NewOrderListener::class
         );
 
         $this->dispatcher->dispatch(new NewOrderEvent(

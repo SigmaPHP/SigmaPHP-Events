@@ -244,10 +244,8 @@ class FunctionBasedDispatcherTest extends TestCase
 
         $this->dispatcher->dispatch('foo', [5, 6]);
 
-        // since both listeners will have priority 0, their order in the array
-        // will decide which goes first
-        $this->dispatcher->addListener('test', $listener2);
         $this->dispatcher->addListener('test', $listener1);
+        $this->dispatcher->addListener('test', $listener2);
 
         $this->dispatcher->dispatch('test', ['ahmed']);
 
@@ -293,7 +291,7 @@ class FunctionBasedDispatcherTest extends TestCase
 
         $listener2 = fn($name) => print($name);
 
-        $this->dispatcher->addListener('test', $listener1, 1);
+        $this->dispatcher->addListener('test', $listener1);
         $this->dispatcher->addListener('test', $listener2);
 
         $this->dispatcher->dispatch('test', ['ahmed']);

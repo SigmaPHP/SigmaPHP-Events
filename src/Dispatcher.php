@@ -30,9 +30,13 @@ class Dispatcher implements DispatcherInterface
         string|callable $callback,
         int $priority = 0
     ): void {
+        $order = empty($this->listeners[$event]) ? 1 :
+            count($this->listeners[$event]) + 1;
+
         $this->listeners[$event][$this->getClosureHash($callback)] = [
             'callback' => $callback,
             'priority' => $priority,
+            'order' => $order,
         ];
 
         $this->orderListeners($event);
@@ -150,9 +154,16 @@ class Dispatcher implements DispatcherInterface
      */
     protected function orderListeners(string $event): void
     {
-        $cols = array_column($this->listeners[$event], 'priority');
+        $priority = array_column($this->listeners[$event], 'priority');
+        $order = array_column($this->listeners[$event], 'order');
 
-        array_multisort($cols, SORT_DESC, $this->listeners[$event]);
+        array_multisort(
+            $priority,
+            SORT_DESC,
+            $order,
+            SORT_ASC,
+            $this->listeners[$event]
+        );
     }
 
     /**
