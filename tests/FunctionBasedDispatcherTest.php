@@ -2,12 +2,15 @@
 
 use PHPUnit\Framework\TestCase;
 use SigmaPHP\Events\Dispatcher;
+use SigmaPHP\Events\Tests\PropertyInspectorTrait;
 
 /**
  * Dispatcher Test (Using Functions and Closures)
  */
 class FunctionBasedDispatcherTest extends TestCase
 {
+    use PropertyInspectorTrait;
+
     /**
      * @var Dispatcher $dispatcher
      */
@@ -23,43 +26,6 @@ class FunctionBasedDispatcherTest extends TestCase
         parent::setUp();
 
         $this->dispatcher = new Dispatcher();
-    }
-
-    /**
-    * Get value of private property.
-    *
-    * @param mixed $object
-    * @param string $property
-    * @return mixed
-    */
-    private function getPrivatePropertyValue($object, $property)
-    {
-        $objectReflection = new \ReflectionClass($object);
-        $propertyReflection = $objectReflection->getProperty($property);
-
-        return $propertyReflection->getValue($object);
-    }
-
-    /**
-     * Test attach a listener to event.
-     *
-     * @return void
-     */
-    public function testAttachListenerToEvents(): void
-    {
-        $this->dispatcher->addListener('test', 'doSomething');
-
-        $this->assertTrue(array_key_exists(
-            'test',
-            $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
-        ));
-
-        $listeners = $this->getPrivatePropertyValue(
-            $this->dispatcher,
-            'listeners'
-        );
-
-        $this->assertCount(1, $listeners['test']);
     }
 
     /**

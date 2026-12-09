@@ -10,12 +10,15 @@ use SigmaPHP\Events\Tests\Examples\NewOrderEvent;
 use SigmaPHP\Events\Tests\Examples\NewOrderListener;
 use SigmaPHP\Events\Tests\Examples\ValidateOrderListener;
 use SigmaPHP\Events\Tests\Examples\Order;
+use SigmaPHP\Events\Tests\PropertyInspectorTrait;
 
 /**
  * Dispatcher Test (Using Classes)
  */
 class ClassBasedDispatcherTest extends TestCase
 {
+    use PropertyInspectorTrait;
+
     /**
      * @var Dispatcher $dispatcher
      */
@@ -31,26 +34,6 @@ class ClassBasedDispatcherTest extends TestCase
         parent::setUp();
 
         $this->dispatcher = new Dispatcher();
-    }
-
-    /**
-    * Get value of private property.
-    *
-    * @param mixed $object
-    * @param string $property
-    * @return mixed
-    */
-    private function getPrivatePropertyValue($object, $property)
-    {
-        $objectReflection = new \ReflectionClass($object);
-        $propertyReflection = $objectReflection->getProperty($property);
-
-        // only for PHP 8.0
-        if ((PHP_VERSION_ID >= 80000) && (PHP_VERSION_ID < 80100)) {
-            $propertyReflection->setAccessible(true);
-        }
-
-        return $propertyReflection->getValue($object);
     }
 
     /**
