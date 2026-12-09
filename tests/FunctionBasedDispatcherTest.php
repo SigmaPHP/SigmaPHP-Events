@@ -1,6 +1,5 @@
 <?php
 
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use SigmaPHP\Events\Dispatcher;
 
@@ -44,10 +43,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test attach a listener to event.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testAttachListenerToEvents(): void
     {
         $this->dispatcher->addListener('test', 'doSomething');
@@ -68,10 +65,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test listener could be a closure.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testListenerCouldBeAClosure(): void
     {
         $this->dispatcher->addListener('test', function ($a, $b) {
@@ -94,10 +89,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test listener could be an arrow function.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testListenerCouldBeAnArrowFunction(): void
     {
         $this->dispatcher->addListener('test', fn($a, $b) => $a + $b);
@@ -118,10 +111,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test remove listener.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testRemoveListener(): void
     {
         $listener1 = function ($a, $b) {
@@ -161,10 +152,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test listener priority.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testListenerPriority(): void
     {
         $listener = function ($a, $b) {
@@ -182,10 +171,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test check if listener exists.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testCheckIfListenerExists(): void
     {
         $listener = function ($a, $b) {
@@ -202,10 +189,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test get event's listeners.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testGetEventListeners(): void
     {
         $listener1 = function ($a, $b) {
@@ -228,10 +213,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test dispatch.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testDispatch(): void
     {
         $listener1 = function () {
@@ -255,10 +238,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test dispatch prioritized listeners.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testDispatchPrioritizedListeners(): void
     {
         $listener1 = function () {
@@ -278,10 +259,8 @@ class FunctionBasedDispatcherTest extends TestCase
     /**
      * Test halted propagation.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testHaltedPropagation(): void
     {
         $listener1 = function () {

@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<phpunit bootstrap="vendor/autoload.php" colors="true">
+<phpunit
+    colors="true"
+    backupGlobals="false"
+    backupStaticAttributes="false"
+    convertErrorsToExceptions="true"
+    convertNoticesToExceptions="true"
+    convertWarningsToExceptions="true"
+    convertDeprecationsToExceptions="true"
+    processIsolation="true"
+    stopOnFailure="false"
+    bootstrap="vendor/autoload.php"
+>
     <testsuites>
         <testsuite name="SigmaPHP-Events Unit Tests">
             <directory>tests/</directory>

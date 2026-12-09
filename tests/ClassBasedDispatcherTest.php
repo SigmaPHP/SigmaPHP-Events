@@ -52,10 +52,8 @@ class ClassBasedDispatcherTest extends TestCase
     /**
      * Test attach a listener to event.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testAttachListenerToEvents(): void
     {
         $this->dispatcher->addListener(
@@ -79,10 +77,8 @@ class ClassBasedDispatcherTest extends TestCase
     /**
      * Test remove listener.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testRemoveListener(): void
     {
         $this->dispatcher->addListener(
@@ -111,10 +107,8 @@ class ClassBasedDispatcherTest extends TestCase
     /**
      * Test listener priority.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testListenerPriority(): void
     {
         $this->dispatcher->addListener(
@@ -135,10 +129,8 @@ class ClassBasedDispatcherTest extends TestCase
     /**
      * Test check if listener exists.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testCheckIfListenerExists(): void
     {
         $this->dispatcher->addListener(
@@ -157,10 +149,8 @@ class ClassBasedDispatcherTest extends TestCase
     /**
      * Test get event's listeners.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testGetEventListeners(): void
     {
         $this->dispatcher->addListener(
@@ -184,10 +174,8 @@ class ClassBasedDispatcherTest extends TestCase
     /**
      * Test dispatch.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testDispatch(): void
     {
         $this->dispatcher->addListener(
@@ -218,10 +206,8 @@ class ClassBasedDispatcherTest extends TestCase
     /**
      * Test dispatch prioritized listeners.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testDispatchPrioritizedListeners(): void
     {
         $this->dispatcher->addListener(
@@ -250,10 +236,8 @@ class ClassBasedDispatcherTest extends TestCase
     /**
      * Test halted propagation.
      *
-     * @runInSeparateProcess
      * @return void
      */
-    #[RunInSeparateProcess]
     public function testHaltedPropagation(): void
     {
         $this->dispatcher->addListener(
