@@ -1,6 +1,5 @@
 <?php
 
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use SigmaPHP\Events\Dispatcher;
 use SigmaPHP\Events\Tests\Examples\NewUserEvent;
@@ -45,6 +44,11 @@ class ClassBasedDispatcherTest extends TestCase
     {
         $objectReflection = new \ReflectionClass($object);
         $propertyReflection = $objectReflection->getProperty($property);
+
+        // only for PHP 8.0
+        if ((PHP_VERSION_ID >= 80000) && (PHP_VERSION_ID < 80100)) {
+            $propertyReflection->setAccessible(true);
+        }
 
         return $propertyReflection->getValue($object);
     }
