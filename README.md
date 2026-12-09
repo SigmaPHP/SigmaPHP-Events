@@ -27,13 +27,6 @@ composer require sigmaphp/sigmaphp-events
 
 ## Documentation
 
-### Table of Contents
-
-- [Initialization](#initialization)
-- [Class-Based Events](#class-based-events)
-- [Function-Based Events](#function-based-events)
-- [Managing Listeners](#managing-listeners)
-
 `SigmaPHP-Events` supports both class-based events (using event objects and listener classes) and function-based events (using event names and callables such as closures, arrow functions, or named functions).
 
 ### Initialization
