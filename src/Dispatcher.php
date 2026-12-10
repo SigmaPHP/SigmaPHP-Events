@@ -4,8 +4,8 @@ namespace SigmaPHP\Events;
 
 use SigmaPHP\Events\Interfaces\DispatcherInterface;
 use SigmaPHP\Events\Interfaces\EventInterface;
-use SigmaPHP\Events\Interfaces\ListenerInterface;
-use SigmaPHP\Events\Event;
+use SigmaPHP\Events\Exceptions\EventNotFoundException;
+use SigmaPHP\Events\Exceptions\ListenerNotFoundException;
 
 /**
  * Dispatcher class.
@@ -53,6 +53,17 @@ class Dispatcher implements DispatcherInterface
         string $event,
         string|callable $callback
     ): void {
+        if (!isset($this->listeners[$event])) {
+            throw new EventNotFoundException("Unknown event {$event}");
+        }
+
+        if (!isset($this->listeners[$event][$this->getClosureHash($callback)]))
+        {
+            throw new ListenerNotFoundException(
+                "The listener {$callback} is not attached to event {$event}"
+            );
+        }
+
         unset($this->listeners[$event][$this->getClosureHash($callback)]);
 
         $this->orderListeners($event);
@@ -63,14 +74,16 @@ class Dispatcher implements DispatcherInterface
      *
      * @param string $event
      * @param string|callable $callback
-     * @return int
+     * @return int|false
      */
     public function getListenerPriority(
         string $event,
         string|callable $callback
-    ): int {
-        return $this->
-            listeners[$event][$this->getClosureHash($callback)]['priority'];
+    ): int|false {
+        return $this->hasListener($event, $callback) ?
+            $this->
+                listeners[$event][$this->getClosureHash($callback)]['priority']
+            : false;
     }
 
     /**
@@ -97,6 +110,10 @@ class Dispatcher implements DispatcherInterface
      */
     public function getListeners(string $event): array
     {
+        if (!isset($this->listeners[$event])) {
+            throw new EventNotFoundException("Unknown event {$event}");
+        }
+
         return $this->listeners[$event];
     }
 
@@ -112,6 +129,10 @@ class Dispatcher implements DispatcherInterface
         array $params = []
     ): object|string {
         $eventName = is_string($event) ? $event : $event::class;
+
+        if (!isset($this->listeners[$eventName])) {
+            throw new EventNotFoundException("Unknown event {$eventName}");
+        }
 
         // please note: only class-based listeners will receive an instance
         // of the event object, function/closure based listeners doesn't support
@@ -179,6 +200,14 @@ class Dispatcher implements DispatcherInterface
     protected function getClosureHash(string|callable $callback): string
     {
         if (!is_callable($callback)) {
+            // if the callback is not a defined class or a function
+            // then report!
+            if (!function_exists($callback) && !class_exists($callback)) {
+                throw new ListenerNotFoundException(
+                    "Unknown listener {$callback}"
+                );
+            }
+
             return $callback;
         }
 

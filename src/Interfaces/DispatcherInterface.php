@@ -42,12 +42,12 @@ interface DispatcherInterface extends EventDispatcherInterface
      *
      * @param string $event
      * @param string|callable $callback
-     * @return int
+     * @return int|false
      */
     public function getListenerPriority(
         string $event,
         string|callable $callback,
-    ): int;
+    ): int|false;
 
     /**
      * Check if a listener is attached to an event.
