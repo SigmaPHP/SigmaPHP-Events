@@ -2,6 +2,8 @@
 
 use PHPUnit\Framework\TestCase;
 use SigmaPHP\Events\Dispatcher;
+use SigmaPHP\Events\Exceptions\EventNotFoundException;
+use SigmaPHP\Events\Exceptions\ListenerNotFoundException;
 use SigmaPHP\Events\Tests\PropertyInspectorTrait;
 
 /**
@@ -26,6 +28,28 @@ class FunctionBasedDispatcherTest extends TestCase
         parent::setUp();
 
         $this->dispatcher = new Dispatcher();
+    }
+
+    /**
+     * Test listener could be a function name.
+     *
+     * @return void
+     */
+    public function testListenerCouldBeAFunctionName(): void
+    {
+        $this->dispatcher->addListener('test', 'doSomething');
+
+        $this->assertTrue(array_key_exists(
+            'test',
+            $this->getPrivatePropertyValue($this->dispatcher, 'listeners')
+        ));
+
+        $listeners = $this->getPrivatePropertyValue(
+            $this->dispatcher,
+            'listeners'
+        );
+
+        $this->assertCount(1, $listeners['test']);
     }
 
     /**
@@ -116,6 +140,30 @@ class FunctionBasedDispatcherTest extends TestCase
     }
 
     /**
+     * Test exception will be thrown in remove if the event is not found.
+     *
+     * @return void
+     */
+    public function testExceptionWillBeThrownInRemoveIfEventIsNotFound(): void
+    {
+        $this->expectException(EventNotFoundException::class);
+        $this->dispatcher->removeListener('unknown', 'doSomething');
+    }
+
+    /**
+     * Test exception will be thrown if the removed listener is not found.
+     *
+     * @return void
+     */
+    public function testExceptionWillBeThrownIfRemovedListenerIsNotFound(): void
+    {
+        $this->expectException(ListenerNotFoundException::class);
+
+        $this->dispatcher->addListener('test', 'doSomething');
+        $this->dispatcher->removeListener('test', 'doesNotExist');
+    }
+
+    /**
      * Test listener priority.
      *
      * @return void
@@ -131,6 +179,22 @@ class FunctionBasedDispatcherTest extends TestCase
         $this->assertEquals(
             -1,
             $this->dispatcher->getListenerPriority('test', $listener)
+        );
+    }
+
+    /**
+     * Test listener priority will be returned as false if the listener doesn't
+     * exist.
+     *
+     * @return void
+     */
+    public function testPriorityWillBeReturnedAsFalseIfListenerNotExist(): void
+    {
+        $this->dispatcher->addListener('test', 'doSomething');
+
+        $this->assertEquals(
+            false,
+            $this->dispatcher->getListenerPriority('test', 'doesNotExist')
         );
     }
 
@@ -242,6 +306,32 @@ class FunctionBasedDispatcherTest extends TestCase
         $this->dispatcher->dispatch('test', ['ahmed']);
 
         $this->expectOutputString('Hello ');
+    }
+
+    /**
+     * Test exception will be thrown if trying to dispatch un-registered event.
+     *
+     * @return void
+     */
+    public function testExceptionWillBeThrownIfDispatchUnregisteredEvent(): void
+    {
+        $this->expectException(EventNotFoundException::class);
+        $this->dispatcher->dispatch('unknown');
+    }
+
+    /**
+     * Test exception will be thrown if the listener is not found during
+     * dispatch.
+     *
+     * @return void
+     */
+    public function testExceptionWillBeThrownIfListenerNotFoundDuringDispatch()
+    : void {
+        $this->expectException(ListenerNotFoundException::class);
+
+        $this->dispatcher->addListener('test', 'doesNotExist');
+
+        $this->dispatcher->dispatch('test');
     }
 }
 

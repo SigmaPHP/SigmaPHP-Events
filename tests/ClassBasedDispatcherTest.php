@@ -2,6 +2,9 @@
 
 use PHPUnit\Framework\TestCase;
 use SigmaPHP\Events\Dispatcher;
+use SigmaPHP\Events\Exceptions\EventNotFoundException;
+use SigmaPHP\Events\Exceptions\InvalidListenerException;
+use SigmaPHP\Events\Exceptions\ListenerNotFoundException;
 use SigmaPHP\Events\Tests\Examples\NewUserEvent;
 use SigmaPHP\Events\Tests\Examples\NewUserListener;
 use SigmaPHP\Events\Tests\Examples\WelcomeEmailListener;
@@ -244,5 +247,37 @@ class ClassBasedDispatcherTest extends TestCase
         $this->expectOutputString(
             "Invalid order was created by user joe_doe\n"
         );
+    }
+
+    /**
+     * Test exception will be thrown if the listener doesn't implement
+     * ListenerInterface.
+     *
+     * @return void
+     */
+    public function testExceptionBeThrownIfListenerNotImplListenerInterface()
+    : void {
+        $this->expectException(InvalidListenerException::class);
+
+        $this->dispatcher->addListener(NewOrderEvent::class, stdClass::class);
+
+        $this->dispatcher->dispatch(NewOrderEvent::class);
+    }
+
+    /**
+     * Test exception will be thrown if a class listener didn't receive object.
+     *
+     * @return void
+     */
+    public function testExceptionBeThrownIfAClassListenerDidNotReceiveObject()
+    : void {
+        $this->expectException(\RuntimeException::class);
+
+        $this->dispatcher->addListener(
+            NewOrderEvent::class,
+            NewOrderListener::class
+        );
+
+        $this->dispatcher->dispatch(NewOrderEvent::class);
     }
 }

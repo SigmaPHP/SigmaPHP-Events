@@ -5,7 +5,9 @@ namespace SigmaPHP\Events;
 use SigmaPHP\Events\Interfaces\DispatcherInterface;
 use SigmaPHP\Events\Interfaces\EventInterface;
 use SigmaPHP\Events\Exceptions\EventNotFoundException;
+use SigmaPHP\Events\Exceptions\InvalidListenerException;
 use SigmaPHP\Events\Exceptions\ListenerNotFoundException;
+use SigmaPHP\Events\Interfaces\ListenerInterface;
 
 /**
  * Dispatcher class.
@@ -139,7 +141,37 @@ class Dispatcher implements DispatcherInterface
         // this functionality, instead the developer could implement it manually
         // with some global variables!
         foreach ($this->listeners[$eventName] as $listener) {
+            // if the callback is not a defined class or a function then report!
+            if (!is_callable($listener['callback']) &&
+                !function_exists($listener['callback']) &&
+                !class_exists($listener['callback'])
+            ) {
+                throw new ListenerNotFoundException(
+                    "Unknown listener {$listener['callback']}"
+                );
+            }
+
             if (!is_callable($listener['callback'])) {
+                // class-based listeners MUST be implementing ListenerInterface
+                if (!is_subclass_of(
+                        $listener['callback'], ListenerInterface::class
+                    )
+                ) {
+                    throw new InvalidListenerException(
+                        "Invalid listener {$listener['callback']}. " .
+                        "Class-based listeners MUST implement ListenerInterface"
+                    );
+                }
+
+                // class-based listeners only accepts object-based events!
+                if (!is_object($event)) {
+                    throw new \RuntimeException(
+                        "Invalid event was passed to listener " .
+                        "{$listener['callback']}." .
+                        "Class-based listeners accept only event of type object"
+                    );
+                }
+
                 (new $listener['callback']())->handle($event);
 
                 // if the listener under processing stopped the propagation
@@ -200,14 +232,6 @@ class Dispatcher implements DispatcherInterface
     protected function getClosureHash(string|callable $callback): string
     {
         if (!is_callable($callback)) {
-            // if the callback is not a defined class or a function
-            // then report!
-            if (!function_exists($callback) && !class_exists($callback)) {
-                throw new ListenerNotFoundException(
-                    "Unknown listener {$callback}"
-                );
-            }
-
             return $callback;
         }
 
