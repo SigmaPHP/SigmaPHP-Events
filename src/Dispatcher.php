@@ -56,7 +56,10 @@ class Dispatcher implements DispatcherInterface
         string|callable $callback
     ): void {
         if (!isset($this->listeners[$event])) {
-            throw new EventNotFoundException("Unknown event {$event}");
+            throw new EventNotFoundException(
+                "Listener {$callback} couldn't be removed, " .
+                "since no listeners are attached to event {$event}"
+            );
         }
 
         if (!isset($this->listeners[$event][$this->getClosureHash($callback)]))
@@ -113,7 +116,7 @@ class Dispatcher implements DispatcherInterface
     public function getListeners(string $event): array
     {
         if (!isset($this->listeners[$event])) {
-            throw new EventNotFoundException("Unknown event {$event}");
+            return [];
         }
 
         return $this->listeners[$event];
@@ -132,8 +135,10 @@ class Dispatcher implements DispatcherInterface
     ): object|string {
         $eventName = is_string($event) ? $event : $event::class;
 
+        // we might have some events dispatched without any listeners attached
+        // to them, which is fine, specially inside the framework core!
         if (!isset($this->listeners[$eventName])) {
-            throw new EventNotFoundException("Unknown event {$eventName}");
+            return $event;
         }
 
         // please note: only class-based listeners will receive an instance

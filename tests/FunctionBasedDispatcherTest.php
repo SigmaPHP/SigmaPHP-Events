@@ -232,12 +232,18 @@ class FunctionBasedDispatcherTest extends TestCase
         $this->dispatcher->addListener('test', $listener1);
         $this->dispatcher->addListener('test', $listener2);
 
-        $listeners = $this->getPrivatePropertyValue(
-            $this->dispatcher,
-            'listeners'
-        );
+        $this->assertCount(2, $this->dispatcher->getListeners('test'));
+    }
 
-        $this->assertCount(2, $listeners['test']);
+    /**
+     * Test get event's listeners will return empty array if no listeners are
+     * attached.
+     *
+     * @return void
+     */
+    public function testGetListenersReturnEmptyIfNoListenersAttached(): void
+    {
+        $this->assertEmpty($this->dispatcher->getListeners('test'));
     }
 
     /**
@@ -306,17 +312,6 @@ class FunctionBasedDispatcherTest extends TestCase
         $this->dispatcher->dispatch('test', ['ahmed']);
 
         $this->expectOutputString('Hello ');
-    }
-
-    /**
-     * Test exception will be thrown if trying to dispatch un-registered event.
-     *
-     * @return void
-     */
-    public function testExceptionWillBeThrownIfDispatchUnregisteredEvent(): void
-    {
-        $this->expectException(EventNotFoundException::class);
-        $this->dispatcher->dispatch('unknown');
     }
 
     /**
