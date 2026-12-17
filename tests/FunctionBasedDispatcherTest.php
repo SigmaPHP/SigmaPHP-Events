@@ -236,14 +236,24 @@ class FunctionBasedDispatcherTest extends TestCase
     }
 
     /**
-     * Test get event's listeners will return empty array if no listeners are
-     * attached.
+     * Test get all listeners.
      *
      * @return void
      */
-    public function testGetListenersReturnEmptyIfNoListenersAttached(): void
+    public function testGetAllListeners(): void
     {
-        $this->assertEmpty($this->dispatcher->getListeners('test'));
+        $listener1 = function ($a, $b) {
+            return $a + $b;
+        };
+
+        $listener2 = fn($a, $b) => $a + $b;
+
+        $this->dispatcher->addListener('foo', $listener1);
+        $this->dispatcher->addListener('bar', $listener2);
+        $this->dispatcher->addListener('bar', 'doSomething');
+
+        // grouped by event
+        $this->assertCount(2, $this->dispatcher->getListeners());
     }
 
     /**

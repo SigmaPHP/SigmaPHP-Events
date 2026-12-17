@@ -153,12 +153,34 @@ class ClassBasedDispatcherTest extends TestCase
             WelcomeEmailListener::class
         );
 
-        $listeners = $this->getPrivatePropertyValue(
-            $this->dispatcher,
-            'listeners'
+        $this->assertCount(2, $this->dispatcher
+            ->getListeners(NewUserEvent::class));
+    }
+
+    /**
+     * Test get all listeners.
+     *
+     * @return void
+     */
+    public function testGetAllListeners(): void
+    {
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            NewUserListener::class
         );
 
-        $this->assertCount(2, $listeners[NewUserEvent::class]);
+        $this->dispatcher->addListener(
+            NewUserEvent::class,
+            WelcomeEmailListener::class
+        );
+
+        $this->dispatcher->addListener(
+            NewOrderEvent::class,
+            NewOrderListener::class
+        );
+
+        // grouped by event
+        $this->assertCount(2, $this->dispatcher->getListeners());
     }
 
     /**

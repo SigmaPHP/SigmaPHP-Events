@@ -113,10 +113,10 @@ class Dispatcher implements DispatcherInterface
      * @param string $event
      * @return array<string|callable>
      */
-    public function getListeners(string $event): array
+    public function getListeners(string $event = ''): array
     {
         if (!isset($this->listeners[$event])) {
-            return [];
+            return $this->listeners;
         }
 
         return $this->listeners[$event];
